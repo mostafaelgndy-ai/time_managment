@@ -1,0 +1,6 @@
+{
+  "name": "Cadence",
+  "description": "Interactive Saturday–Friday weekly planner with drag-and-drop time-block grid, spreadsheet-style editable schedule table, live focus timer, and weekly time insights.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
