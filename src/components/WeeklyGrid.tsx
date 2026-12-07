@@ -23,6 +23,8 @@ import {
 } from '../data/defaultPlan';
 import { CategoryKey, DayIndex, TimeBlock } from '../types/planner';
 
+type DayViewMode = 'all' | DayIndex;
+
 interface WeeklyGridProps {
   blocks: TimeBlock[];
   conflictIds: Set<string>;
@@ -65,6 +67,7 @@ export const WeeklyGrid: React.FC<WeeklyGridProps> = ({
     return d.getHours() + d.getMinutes() / 60;
   });
   const [drag, setDrag] = useState<DragState | null>(null);
+  const [dayViewMode, setDayViewMode] = useState<DayViewMode>('all');
   const columnsContainerRef = useRef<HTMLDivElement | null>(null);
 
   const todayIdx = useMemo(() => getTodayDayIndex(), []);
@@ -91,6 +94,13 @@ export const WeeklyGrid: React.FC<WeeklyGridProps> = ({
     });
   }, [blocks, selectedCategory, statusFilter, searchQuery]);
 
+  const displayDays = useMemo(() => {
+    if (dayViewMode === 'all') {
+      return [0, 1, 2, 3, 4, 5, 6] as DayIndex[];
+    }
+    return [dayViewMode];
+  }, [dayViewMode]);
+
   // Pointer drag handling for move / resize
   useEffect(() => {
     if (!drag) return;
@@ -110,10 +120,10 @@ export const WeeklyGrid: React.FC<WeeklyGridProps> = ({
         let nextDay = drag.origDay;
         if (columnsContainerRef.current) {
           const rect = columnsContainerRef.current.getBoundingClientRect();
-          const colWidth = rect.width / 7;
+          const colWidth = rect.width / displayDays.length;
           const relX = e.clientX - rect.left;
-          const hoveredCol = Math.max(0, Math.min(6, Math.floor(relX / colWidth)));
-          nextDay = hoveredCol as DayIndex;
+          const hoveredCol = Math.max(0, Math.min(displayDays.length - 1, Math.floor(relX / colWidth)));
+          nextDay = displayDays[hoveredCol];
         }
         setDrag((prev) =>
           prev
@@ -208,6 +218,34 @@ export const WeeklyGrid: React.FC<WeeklyGridProps> = ({
               </button>
             ))}
           </div>
+
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#EFF2EE] dark:bg-[#101614] border border-[#E1E5E0] dark:border-[#28332E]">
+            <button
+              type="button"
+              onClick={() => setDayViewMode('all')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize whitespace-nowrap shrink-0 transition-colors ${
+                dayViewMode === 'all'
+                  ? 'bg-white dark:bg-[#1D2622] text-[#17201C] dark:text-white shadow-xs'
+                  : 'text-[#64746E] dark:text-[#8E9E97] hover:text-[#17201C] dark:hover:text-white'
+              }`}
+            >
+              Week
+            </button>
+            {DAYS.map((name, idx) => (
+              <button
+                key={name}
+                type="button"
+                onClick={() => setDayViewMode(idx as DayIndex)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize whitespace-nowrap shrink-0 transition-colors ${
+                  dayViewMode === idx
+                    ? 'bg-white dark:bg-[#1D2622] text-[#17201C] dark:text-white shadow-xs'
+                    : 'text-[#64746E] dark:text-[#8E9E97] hover:text-[#17201C] dark:hover:text-white'
+                }`}
+              >
+                {DAYS_SHORT[idx]}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="flex items-center justify-between lg:justify-end gap-2">
@@ -283,13 +321,14 @@ export const WeeklyGrid: React.FC<WeeklyGridProps> = ({
         <div className="overflow-x-auto planner-scroll">
           <div className="min-w-[960px]">
             {/* Sticky Day Headers */}
-            <div className="grid grid-cols-[60px_repeat(7,minmax(128px,1fr))] border-b border-[#E1E5E0] dark:border-[#28332E] bg-[#FAFBF9] dark:bg-[#141A17]">
+            <div className={`grid grid-cols-[60px_repeat(${displayDays.length},minmax(128px,1fr))] border-b border-[#E1E5E0] dark:border-[#28332E] bg-[#FAFBF9] dark:bg-[#141A17]`}>
               <div className="py-3 px-2 text-right text-[11px] font-medium text-[#64746E] dark:text-[#8E9E97]">
                 Time
               </div>
-              {DAYS.map((name, idx) => {
-                const isToday = idx === todayIdx;
-                const dayBlocks = filteredBlocks.filter((b) => b.day === idx);
+              {displayDays.map((dayIdx) => {
+                const name = DAYS[dayIdx];
+                const isToday = dayIdx === todayIdx;
+                const dayBlocks = filteredBlocks.filter((b) => b.day === dayIdx);
                 const doneCount = dayBlocks.filter((b) => b.done).length;
                 return (
                   <div
@@ -307,7 +346,7 @@ export const WeeklyGrid: React.FC<WeeklyGridProps> = ({
                         }`}
                       >
                         <span className="hidden xl:inline">{name}</span>
-                        <span className="xl:hidden">{DAYS_SHORT[idx]}</span>
+                        <span className="xl:hidden">{DAYS_SHORT[dayIdx]}</span>
                       </span>
                       {isToday && (
                         <span className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
@@ -323,8 +362,8 @@ export const WeeklyGrid: React.FC<WeeklyGridProps> = ({
               })}
             </div>
 
-            {/* Body: Time Axis + 7 Day Columns */}
-            <div className="grid grid-cols-[60px_1fr] relative">
+            {/* Body: Time Axis + Day Columns */}
+            <div className={`grid grid-cols-[60px_1fr] relative`}>
               {/* Time Labels */}
               <div
                 className="relative border-r border-[#E1E5E0] dark:border-[#28332E] bg-[#FAFBF9] dark:bg-[#141A17]"
@@ -341,21 +380,21 @@ export const WeeklyGrid: React.FC<WeeklyGridProps> = ({
                 ))}
               </div>
 
-              {/* 7 Day Columns */}
+              {/* Day Columns */}
               <div
                 ref={columnsContainerRef}
-                className="grid grid-cols-7 relative"
+                className={`grid relative grid-cols-${displayDays.length}`}
                 style={{ height: totalBodyHeight }}
               >
-                {DAYS.map((dayName, dIdx) => {
-                  const dayIdx = dIdx as DayIndex;
+                {displayDays.map((dayIdx) => {
+                  const name = DAYS[dayIdx];
                   const isToday = dayIdx === todayIdx;
                   const dayBlocks = filteredBlocks.filter((b) => b.day === dayIdx);
                   const positioned = computeDayLayout(dayBlocks);
 
                   return (
                     <div
-                      key={dayName}
+                      key={name}
                       onClick={(e) => {
                         if (drag) return;
                         const target = e.target as HTMLElement;
