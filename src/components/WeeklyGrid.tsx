@@ -471,7 +471,7 @@ export const WeeklyGrid: React.FC<WeeklyGridProps> = ({
 
                         // In single day view, constrain block max width and center it
                         const isSingleDay = displayDays.length === 1;
-                        const MAX_BLOCK_WIDTH = 620;
+                        const MAX_BLOCK_WIDTH = 400;
                         const blockLeft = isSingleDay && colCount === 1
                           ? `calc(50% - ${MAX_BLOCK_WIDTH / 2}px)`
                           : `calc(${leftPct}% + 3px)`;
