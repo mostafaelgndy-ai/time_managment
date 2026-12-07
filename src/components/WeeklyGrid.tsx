@@ -469,6 +469,16 @@ export const WeeklyGrid: React.FC<WeeklyGridProps> = ({
                         const widthPct = 100 / colCount;
                         const leftPct = colIndex * widthPct;
 
+                        // In single day view, constrain block max width and center it
+                        const isSingleDay = displayDays.length === 1;
+                        const maxBlockWidth = isSingleDay ? 320 : undefined;
+                        const blockLeft = isSingleDay && colCount === 1
+                          ? `calc(50% - ${maxBlockWidth / 2}px)`
+                          : `calc(${leftPct}% + 3px)`;
+                        const blockWidth = isSingleDay && colCount === 1
+                          ? `${maxBlockWidth}px`
+                          : `calc(${widthPct}% - 6px)`;
+
                         return (
                           <div
                             key={block.id}
@@ -510,8 +520,8 @@ export const WeeklyGrid: React.FC<WeeklyGridProps> = ({
                             style={{
                               top: topPx,
                               height: heightPx,
-                              left: `calc(${leftPct}% + 3px)`,
-                              width: `calc(${widthPct}% - 6px)`,
+                              left: blockLeft,
+                              width: blockWidth,
                             }}
                             title={`${block.title} (${formatHourShort(displayStart)} - ${formatHourShort(displayEnd)}) — Click to toggle done, double-click or press Edit to modify`}
                             className={`group absolute rounded-lg border px-2 py-1 select-none cursor-pointer transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 ${
