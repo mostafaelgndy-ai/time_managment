@@ -321,7 +321,13 @@ export const WeeklyGrid: React.FC<WeeklyGridProps> = ({
         <div className="overflow-x-auto planner-scroll">
           <div className="min-w-[960px]">
             {/* Sticky Day Headers */}
-            <div className={`grid grid-cols-[60px_repeat(${displayDays.length},minmax(128px,1fr))] border-b border-[#E1E5E0] dark:border-[#28332E] bg-[#FAFBF9] dark:bg-[#141A17]`}>
+            <div
+              className="border-b border-[#E1E5E0] dark:border-[#28332E] bg-[#FAFBF9] dark:bg-[#141A17]"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: `60px repeat(${displayDays.length}, minmax(128px, 1fr))`,
+              }}
+            >
               <div className="py-3 px-2 text-right text-[11px] font-medium text-[#64746E] dark:text-[#8E9E97]">
                 Time
               </div>
