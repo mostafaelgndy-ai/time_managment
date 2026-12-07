@@ -378,9 +378,7 @@ export const WeeklyGrid: React.FC<WeeklyGridProps> = ({
               className="relative"
               style={{
                 display: 'grid',
-                gridTemplateColumns: displayDays.length === 1
-                  ? '60px 1fr'
-                  : '60px 1fr',
+                gridTemplateColumns: '60px 1fr',
               }}
             >
               {/* Time Labels */}
@@ -402,10 +400,12 @@ export const WeeklyGrid: React.FC<WeeklyGridProps> = ({
               {/* Day Columns */}
               <div
                 ref={columnsContainerRef}
-                className={`relative ${displayDays.length === 1 ? 'flex justify-center' : `grid grid-cols-${displayDays.length}`}`}
+                className="relative w-full mx-auto"
                 style={{
                   height: totalBodyHeight,
-                  ...(displayDays.length === 1 ? { maxWidth: '480px', margin: '0 auto' } : {}),
+                  display: 'grid',
+                  gridTemplateColumns: `repeat(${displayDays.length}, minmax(0, 1fr))`,
+                  maxWidth: displayDays.length === 1 ? 480 : undefined,
                 }}
               >
                 {displayDays.map((dayIdx) => {
