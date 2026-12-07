@@ -325,7 +325,9 @@ export const WeeklyGrid: React.FC<WeeklyGridProps> = ({
               className="border-b border-[#E1E5E0] dark:border-[#28332E] bg-[#FAFBF9] dark:bg-[#141A17]"
               style={{
                 display: 'grid',
-                gridTemplateColumns: `60px repeat(${displayDays.length}, minmax(128px, 1fr))`,
+                gridTemplateColumns: displayDays.length === 1
+                  ? '60px 1fr'
+                  : `60px repeat(${displayDays.length}, minmax(128px, 1fr))`,
               }}
             >
               <div className="py-3 px-2 text-right text-[11px] font-medium text-[#64746E] dark:text-[#8E9E97]">
@@ -336,12 +338,13 @@ export const WeeklyGrid: React.FC<WeeklyGridProps> = ({
                 const isToday = dayIdx === todayIdx;
                 const dayBlocks = filteredBlocks.filter((b) => b.day === dayIdx);
                 const doneCount = dayBlocks.filter((b) => b.done).length;
+                const isSingleDay = displayDays.length === 1;
                 return (
                   <div
                     key={name}
-                    className={`py-2.5 px-2 border-l border-[#E1E5E0] dark:border-[#28332E] flex items-center justify-between gap-1 ${
+                    className={`py-2.5 px-2 border-l border-[#E1E5E0] dark:border-[#28332E] flex items-center gap-1 ${
                       isToday ? 'bg-rose-50/70 dark:bg-rose-950/20' : ''
-                    }`}
+                    } ${isSingleDay ? 'justify-center' : 'justify-between'}`}
                   >
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span
@@ -360,16 +363,26 @@ export const WeeklyGrid: React.FC<WeeklyGridProps> = ({
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] font-mono-tabular text-[#64746E] dark:text-[#8E9E97]">
-                      {doneCount}/{dayBlocks.length}
-                    </span>
+                    {!isSingleDay && (
+                      <span className="text-[11px] font-mono-tabular text-[#64746E] dark:text-[#8E9E97]">
+                        {doneCount}/{dayBlocks.length}
+                      </span>
+                    )}
                   </div>
                 );
               })}
             </div>
 
             {/* Body: Time Axis + Day Columns */}
-            <div className={`grid grid-cols-[60px_1fr] relative`}>
+            <div
+              className="relative"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: displayDays.length === 1
+                  ? '60px 1fr'
+                  : '60px 1fr',
+              }}
+            >
               {/* Time Labels */}
               <div
                 className="relative border-r border-[#E1E5E0] dark:border-[#28332E] bg-[#FAFBF9] dark:bg-[#141A17]"
@@ -389,8 +402,11 @@ export const WeeklyGrid: React.FC<WeeklyGridProps> = ({
               {/* Day Columns */}
               <div
                 ref={columnsContainerRef}
-                className={`grid relative grid-cols-${displayDays.length}`}
-                style={{ height: totalBodyHeight }}
+                className={`relative ${displayDays.length === 1 ? 'flex justify-center' : `grid grid-cols-${displayDays.length}`}`}
+                style={{
+                  height: totalBodyHeight,
+                  ...(displayDays.length === 1 ? { maxWidth: '480px', margin: '0 auto' } : {}),
+                }}
               >
                 {displayDays.map((dayIdx) => {
                   const name = DAYS[dayIdx];
